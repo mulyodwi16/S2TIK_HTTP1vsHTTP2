@@ -21,6 +21,8 @@ function sendFile(stream, filePath) {
       stream.respond({
         'content-type': 'text/plain; charset=utf-8',
         ':status': 404,
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, OPTIONS',
       });
       stream.end('404 Not Found (HTTP/2)');
       return;
@@ -31,6 +33,8 @@ function sendFile(stream, filePath) {
     stream.respond({
       'content-type': contentType,
       ':status': 200,
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, OPTIONS',
     });
 
     const readStream = fs.createReadStream(filePath);

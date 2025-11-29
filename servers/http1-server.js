@@ -14,10 +14,10 @@ const options = {
   cert: fs.readFileSync(path.join(__dirname, '..', 'localhost.pem')),
 };
 
-/**
- * Helper untuk kirim file statis
- */
 function sendFile(res, filePath) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

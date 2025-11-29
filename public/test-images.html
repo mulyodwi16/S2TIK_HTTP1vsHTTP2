@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Image Test</title>
+</head>
+
+<body>
+    <h1>Image Loading Test</h1>
+
+    <h2>HTTP/2 Images (port 8443)</h2>
+    <div id="http2-test"></div>
+
+    <h2>HTTP/1.1 Images (port 8080)</h2>
+    <div id="http1-test"></div>
+
+    <script>
+        const IMAGES = [
+            './images/img1.jpg',
+            './images/img2.jpg',
+            './images/img3.jpg',
+            './images/img4.jpg',
+            './images/img5.jpg',
+        ];
+
+        function testImages(containerId, protocol, port) {
+            const container = document.getElementById(containerId);
+
+            IMAGES.forEach((imagePath, index) => {
+                const img = document.createElement('img');
+                img.style.width = '150px';
+                img.style.margin = '10px';
+                img.style.border = '2px solid #ccc';
+
+                img.onload = () => {
+                    console.log(`✓ [${protocol}] Loaded: ${imagePath}`);
+                };
+
+                img.onerror = () => {
+                    console.error(`✗ [${protocol}] Failed: ${imagePath}`);
+                };
+
+                img.src = `https://localhost:${port}${imagePath}`;
+                container.appendChild(img);
+            });
+        }
+
+        testImages('http2-test', 'HTTP/2', 8443);
+        testImages('http1-test', 'HTTP/1.1', 8080);
+    </script>
+</body>
+
+</html>

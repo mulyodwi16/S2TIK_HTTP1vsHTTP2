@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTP/1.1 vs HTTP/2 Comparison</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+        .protocol-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+
+        .protocol-box.http1 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .protocol-box.http2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 0.25rem;
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .images-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+            min-height: 200px;
+            place-items: center;
+        }
+
+        .images-grid img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #999;
+        }
+
+        .progress-bar-animated {
+            animation: progress-bar-stripes 1s linear infinite;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .badge-protocol {
+            font-size: 0.85rem;
+            padding: 0.5rem 0.75rem;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h5">
+                ⚡ HTTP/1.1 vs HTTP/2 Comparison
+            </span>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container">
+            <!-- Info Section -->
+            <div class="row mb-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="info-box">
+                        <strong>💡 Bagaimana cara kerja:</strong> Klik tombol "Start Comparison" di bawah untuk memuat
+                        gambar secara bersamaan
+                        menggunakan HTTP/1.1 dan HTTP/2. Lihat perbedaan waktu loading dan jumlah koneksi yang
+                        digunakan!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Section -->
+            <div class="row mb-4">
+                <div class="col-lg-10 mx-auto">
+                    <div class="d-grid gap-2 d-sm-flex justify-content-center">
+                        <button id="start-comparison" class="btn btn-success btn-lg">
+                            🚀 Start Comparison
+                        </button>
+                        <button id="reset-comparison" class="btn btn-outline-danger btn-lg">
+                            🔄 Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="row mb-4">
+                <div class="col-lg-10 mx-auto">
+                    <div class="comparison-container">
+                        <!-- HTTP/1.1 Section -->
+                        <div>
+                            <div class="protocol-box http1">
+                                <h3 class="mb-3">🐢 HTTP/1.1</h3>
+                                <p class="mb-0">Sequential Connections</p>
+                                <div class="stats">
+                                    <div class="stat-item">
+                                        <div class="stat-label">Time</div>
+                                        <div class="stat-value" id="http1-time">—</div>
+                                        <small>ms</small>
+                                    </div>
+                                    <hr class="my-2" style="opacity: 0.3;">
+                                    <div class="stat-item">
+                                        <div class="stat-label">Requests</div>
+                                        <div class="stat-value" id="http1-requests">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="images-section mt-3">
+                                <h6 class="mb-3">📷 Images Loaded</h6>
+                                <div id="http1-images" class="row g-3">
+                                    <div class="col-12">
+                                        <div class="empty-state">
+                                            <span>Click "Start Comparison"</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HTTP/2 Section -->
+                        <div>
+                            <div class="protocol-box http2">
+                                <h3 class="mb-3">⚡ HTTP/2</h3>
+                                <p class="mb-0">Multiplexed Connections</p>
+                                <div class="stats">
+                                    <div class="stat-item">
+                                        <div class="stat-label">Time</div>
+                                        <div class="stat-value" id="http2-time">—</div>
+                                        <small>ms</small>
+                                    </div>
+                                    <hr class="my-2" style="opacity: 0.3;">
+                                    <div class="stat-item">
+                                        <div class="stat-label">Requests</div>
+                                        <div class="stat-value" id="http2-requests">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="images-section mt-3">
+                                <h6 class="mb-3">📷 Images Loaded</h6>
+                                <div id="http2-images" class="row g-3">
+                                    <div class="col-12">
+                                        <div class="empty-state">
+                                            <span>Click "Start Comparison"</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="card shadow-sm border-0" id="results-card" style="display: none;">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">📊 Comparison Results</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Kecepatan:</h6>
+                                    <div class="progress" style="height: 25px;">
+                                        <div id="http1-bar" class="progress-bar progress-bar-striped"
+                                            style="width: 50%;">
+                                            HTTP/1.1
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 style="visibility: hidden;">Kecepatan:</h6>
+                                    <div class="progress" style="height: 25px;">
+                                        <div id="http2-bar" class="progress-bar progress-bar-striped bg-info"
+                                            style="width: 50%;">
+                                            HTTP/2
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <p id="improvement-text" class="text-center"
+                                    style="font-size: 1.1rem; font-weight: bold;">
+                                    HTTP/2 adalah <span id="improvement-value">?</span> lebih cepat
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="row mt-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <strong>📝 Catatan:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li><strong>HTTP/1.1</strong> membuka koneksi terpisah untuk setiap request (sequential)
+                            </li>
+                            <li><strong>HTTP/2</strong> menggunakan multiplexing - satu koneksi untuk banyak request
+                            </li>
+                            <li>Buka <strong>DevTools → Network tab</strong> untuk melihat perbedaan protokol (h2 vs
+                                http/1.1)</li>
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/comparison.js"></script>
+</body>
+
+</html>
